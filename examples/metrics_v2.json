@@ -1,0 +1,28 @@
+{
+  "data_type": "synthetic",
+  "candidate": {
+    "period": 3.2,
+    "epoch": 0.7040000000000001,
+    "duration": 0.16,
+    "depth": 0.012077979780583115,
+    "depth_error": 0.00022959631678635546,
+    "delta_chi2": 2767.3160562533053,
+    "n_in": 78,
+    "n_events": 13
+  },
+  "diagnostics": {
+    "odd_depth": 0.012203428500534463,
+    "even_depth": 0.011932171766205535,
+    "odd_even_difference": 0.0002712567343289285,
+    "events_sampled": 13,
+    "formal_depth_snr": 52.605285440279715
+  },
+  "period_error_days": 0,
+  "recovery_by_depth": {
+    "0.003": 5,
+    "0.006": 5,
+    "0.012": 5
+  },
+  "trials_per_depth": 5,
+  "note": "No observational data in this benchmark; recovery conditional on this simulation."
+}

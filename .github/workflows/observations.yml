@@ -1,0 +1,29 @@
+name: Kepler archival verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'kepler.py'
+      - 'transit.py'
+      - 'requirements*.txt'
+      - '.github/workflows/observations.yml'
+permissions:
+  contents: read
+jobs:
+  kepler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-observations.txt
+      - run: python kepler.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kepler8-observational-results
+          path: observations/observed_*
+      - name: Evaluate known period recovery
+        run: python -c "import json; r=json.load(open('observations/observed_metrics.json')); assert r['known_period_recovered'], r"

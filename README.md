@@ -1,5 +1,33 @@
-# ExoDetect v2
+# ExoDetect v2 — reproducible transit candidate screening
 
-Reproducible computational astrophysics: weighted transit candidate screening and injection recovery.
+A computational astrophysics study of photometric time series, weighted phase-binned box searches, injection recovery and known-planet archival verification. **Synthetic benchmark verified locally; archival verification pending.** No new planet discovery or classifier accuracy is claimed.
 
-Synthetic benchmarks and archival verification are documented separately.
+![Synthetic injection recovery summary](examples/recovery.svg)
+
+## Reproduce
+Python 3.10+ with compatible dependencies:
+
+```sh
+python -m pip install -r requirements.txt
+python -m pytest -q
+python benchmark_v2.py
+```
+
+The original v1 demo is retained (benchmark.py, app.py); the dashboard does not expose v2 capabilities. The v2 pipeline uses transit.py. [REPORT_V2.md](REPORT_V2.md) describes the research aims, mathematical derivation, results and limitations. [Metrics](examples/metrics_v2.json) and [injection trials](examples/injection_recovery.csv) record actual offline outputs. The benchmark scripts generate the full light-curve, periodogram and folded-transit figures; the test workflow uploads these as artifacts.
+
+## Archival photometry: Kepler-8 b
+
+```sh
+python -m pip install -r requirements-observations.txt
+python kepler.py
+```
+
+The script downloads a specified Kepler long-cadence Q4 FITS product from MAST, validates target and quarter, selects finite positive PDCSAP flux and uncertainties with quality zero, normalizes with a running median, searches periods from 1–10 days without using the catalog ephemeris, refines the best period locally, and compares the result with the NASA Exoplanet Archive reference period of 3.522498429 days. It writes the source URL, checksum, processed observations and results to observations/. An existing FITS can be provided with --fits path. A [GitHub Actions workflow](https://github.com/TheABZ/exodetect/actions/workflows/observations.yml) runs archival verification on relevant main-branch changes or manual dispatch and uploads results. An inability to download is a failure, not a synthetic substitute. The comparison tolerance is 0.03 days; it is not a formal statistical uncertainty. The reference period is consulted only after the search.
+
+Data provenance: https://lightkurve.github.io/lightkurve/tutorials/1-getting-started/using-light-curve-file-products.html (Q4 example file); https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-8 (catalog reference); https://archive.stsci.edu/missions-and-data/kepler (archive).
+
+## Verified offline results
+13 tests passed in the development environment, including a repeat run before publication. For the default injection (period 3.2 d, depth 1.2%, duration 0.18 d), the recovered period is 3.2 d, depth 1.2078%, and duration 0.16 d. Five deterministic seeds at each depth 0.3%, 0.6%, and 1.2% yielded 15/15 period recoveries within 0.03 d. This narrow test suite does not estimate detection completeness across astronomical populations. No calibrated false-alarm probabilities are provided.
+
+## Scientific boundaries
+A phase-binned weighted box approximation is not an exact transit shape model. The running median may attenuate signals, especially across gaps and at high duty cycle; uncertainties omit baseline uncertainty and correlated noise. Eclipsing binaries, variability and systematics can produce periodic dimming. Odd/even comparison is a diagnostic, not a validation certificate. No measured real-data performance yet; no radius estimate with limb darkening or dilution correction. See REPORT_V2.md.
