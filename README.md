@@ -1,6 +1,6 @@
 # ExoDetect v2 — reproducible transit candidate screening
 
-A computational astrophysics study of photometric time series, weighted phase-binned box searches, injection recovery and known-planet archival verification. **Synthetic benchmark verified locally; archival verification pending.** No new planet discovery or classifier accuracy is claimed.
+A computational astrophysics study of photometric time series, weighted phase-binned box searches, injection recovery and known-planet archival verification. **Synthetic benchmarks and known-planet Kepler archival recovery verified.** No new planet discovery or classifier accuracy is claimed.
 
 ![Synthetic injection recovery summary](examples/recovery.svg)
 
@@ -30,4 +30,12 @@ Data provenance: https://lightkurve.github.io/lightkurve/tutorials/1-getting-sta
 13 tests passed in the development environment, including a repeat run before publication. For the default injection (period 3.2 d, depth 1.2%, duration 0.18 d), the recovered period is 3.2 d, depth 1.2078%, and duration 0.16 d. Five deterministic seeds at each depth 0.3%, 0.6%, and 1.2% yielded 15/15 period recoveries within 0.03 d. This narrow test suite does not estimate detection completeness across astronomical populations. No calibrated false-alarm probabilities are provided.
 
 ## Scientific boundaries
-A phase-binned weighted box approximation is not an exact transit shape model. The running median may attenuate signals, especially across gaps and at high duty cycle; uncertainties omit baseline uncertainty and correlated noise. Eclipsing binaries, variability and systematics can produce periodic dimming. Odd/even comparison is a diagnostic, not a validation certificate. No measured real-data performance yet; no radius estimate with limb darkening or dilution correction. See REPORT_V2.md.
+A phase-binned weighted box approximation is not an exact transit shape model. The running median may attenuate signals, especially across gaps and at high duty cycle; uncertainties omit baseline uncertainty and correlated noise. Eclipsing binaries, variability and systematics can produce periodic dimming. Odd/even comparison is a diagnostic, not a validation certificate. One known-planet recovery is verified; this is not a population-level performance evaluation. No radius estimate with limb darkening or dilution correction. See REPORT_V2.md.
+
+## Verified observational result — Kepler-8 b
+The archival workflow retrieved and checked the MAST FITS file for KIC 6922244, quarter 4, and retained 3,798 quality-filtered measurements. The blind period search recovered 3.5225 d versus the reference 3.522498429 d, a grid-value difference of 0.000001571 d (not a period uncertainty). Fitted depth was 0.828106%, duration 0.105675 d (2.5362 h), with 25 sampled events and 124 samples inside the selected box. The approximate box depth and duration are not a physical transit fit. This is known-signal recovery, not discovery or independent planet confirmation.
+
+- [Observed metrics](examples/observed_metrics.json) preserved from the workflow output, including input SHA-256.
+- [Successful archival workflow and downloadable plots/processed CSV](https://github.com/TheABZ/exodetect/actions/runs/48092059254) (GitHub artifacts expire; the pipeline can regenerate them).
+- [Successful test and synthetic benchmark workflow](https://github.com/TheABZ/exodetect/actions/runs/48092059170).
+- [Full research report](REPORT_V2.md) and [LinkedIn article draft](ARTICLE.md).

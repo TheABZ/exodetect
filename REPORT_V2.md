@@ -1,7 +1,7 @@
 # ExoDetect v2: Weighted transit screening and injection recovery
 
 ## Abstract
-This project investigates whether a weighted phase-binned box search recovers periodic transit-like dimming in simulated stellar photometry with trends, heteroscedastic noise and missing observations. It extends a simpler unweighted search with running-median normalization, weighted least squares, diagnostic statistics and a reproducible injection study. The default simulated period of 3.2 days was recovered on the trial grid, with a recovered depth of 1.2078% versus an injection of 1.2%. All 15 period recovery trials succeeded under the prescribed test conditions. A separate pipeline is provided for Kepler-8 b archival photometry; remote data access was unavailable in the development environment, and no observational recovery is reported.
+This project investigates whether a weighted phase-binned box search recovers periodic transit-like dimming in simulated stellar photometry with trends, heteroscedastic noise and missing observations. It extends a simpler unweighted search with running-median normalization, weighted least squares, diagnostic statistics and a reproducible injection study. The default simulated period of 3.2 days was recovered on the trial grid, with a recovered depth of 1.2078% versus an injection of 1.2%. All 15 period recovery trials succeeded under the prescribed test conditions. A separate archival benchmark retrieved Kepler-8 b photometry on GitHub Actions and recovered a 3.5225-day period from 3,798 quality-filtered measurements. The catalog reference is 3.522498429 days. This is known-signal recovery, not discovery.
 
 ## 1. Aim and objectives
 The aim is to assess the reproducibility and numerical behavior of a simple transit-candidate search under controlled conditions. Objectives: model transit-like signals; normalize trends; implement weighted box fitting; compare recovery across injected depths; inspect odd/even transit depths; prepare a reproducible known-planet archival check. This is not a discovery survey or validation of a novel detection algorithm.
@@ -39,13 +39,13 @@ The duration difference reflects trial width and phase resolution. The formal SN
 Run benchmark_v2.py or download the synthetic benchmark artifact from Actions for the full four-panel PNG.
 
 ## 7. Observational verification protocol
-Kepler-8 b is an already-confirmed planet, with reference period 3.522498429 d listed in the NASA Exoplanet Archive. Use the Q4 long-cadence product kplr006922244-2010078095331_llc.fits, verify the header target and quarter, require zero quality flags and positive finite photometry/uncertainty, and use PDCSAP flux. Search 1–10 days, then refine around the highest-scoring candidate; compare with the catalog only after the search. Report input checksum, time reference, fitted period, period difference, depth, duration, sampled events and odd/even diagnostic. A tolerance of 0.03 days is a predefined engineering acceptance check, not an inferred uncertainty. This run is pending because MAST could not be reached in the local environment. The code and workflow are provided, but observed results must be obtained and inspected before making empirical claims.
+Kepler-8 b is an already-confirmed planet, with reference period 3.522498429 d listed in the NASA Exoplanet Archive. Use the Q4 long-cadence product kplr006922244-2010078095331_llc.fits, verify the header target and quarter, require zero quality flags and positive finite photometry/uncertainty, and use PDCSAP flux. Search 1–10 days, then refine around the highest-scoring candidate; compare with the catalog only after the search. Report input checksum, time reference, fitted period, period difference, depth, duration, sampled events and odd/even diagnostic. A tolerance of 0.03 days is a predefined engineering acceptance check, not an inferred uncertainty. The local environment could not reach MAST, but the [GitHub archival workflow](https://github.com/TheABZ/exodetect/actions/runs/48092059254) subsequently downloaded the specified FITS, passed the header check, generated processed photometry and plots, and passed the predefined recovery tolerance. The actual metrics are preserved in [examples/observed_metrics.json](examples/observed_metrics.json).
 
 ## 8. Verification and limitations
-All 13 offline tests passed, including original tests and eight additions checking cleaning, phase folding, flat signals, recovery, weight scaling, detrending, input rejection and diagnostics. They do not establish performance on real light curves. No formal noise-only population, red-noise calibration, injection across varying periods, stellar types, gaps or blending, or astrophysical false-positive rejection was undertaken. A follow-on study should include independent targets and negative controls, comparison with Astropy BLS, and a full transit model including limb darkening. Cloud deployment is unnecessary.
+All 13 offline tests passed, including original tests and eight additions checking cleaning, phase folding, flat signals, recovery, weight scaling, detrending, input rejection and diagnostics. They do not establish general performance on real light curves. The independent known-planet archival check supplies one observational benchmark. No formal noise-only population, red-noise calibration, injection across varying periods, stellar types, gaps or blending, or astrophysical false-positive rejection was undertaken. A follow-on study should include independent targets and negative controls, comparison with Astropy BLS, and a full transit model including limb darkening. Cloud deployment is unnecessary.
 
 ## 9. Reproduction and references
-Run python -m pytest -q and python benchmark_v2.py after installing dependencies. The observational workflow is independent from offline verification.
+Run python -m pytest -q and python benchmark_v2.py after installing dependencies. The observational workflow is independent from offline verification. Both [test and benchmark CI](https://github.com/TheABZ/exodetect/actions/runs/48092059170) and [archival CI](https://github.com/TheABZ/exodetect/actions/runs/48092059254) completed successfully for source commit 537a43ac.
 
 - Kovács, G., Zucker, S., & Mazeh, T. (2002). A box-fitting algorithm in the search for periodic transits. Astronomy & Astrophysics 391, 369–377. https://doi.org/10.1051/0004-6361:20020802
 - Mandel, K., & Agol, E. (2002). Analytic light curves for planetary transit searches. Astrophysical Journal Letters 580, L171–L175. https://doi.org/10.1086/345520
@@ -53,3 +53,24 @@ Run python -m pytest -q and python benchmark_v2.py after installing dependencies
 - NASA Exoplanet Archive, Kepler-8. https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-8
 - MAST, Kepler mission data. https://archive.stsci.edu/missions-and-data/kepler
 - Lightkurve documentation, Using Light Curve Files. https://lightkurve.github.io/lightkurve/tutorials/1-getting-started/using-light-curve-file-products.html
+
+## 10. Observational results and interpretation
+
+| Quantity | Measured or fitted result |
+|---|---:|
+| Target | KIC 6922244 (Kepler-8), Q4 |
+| Retained measurements | 3798 |
+| Catalog reference period | 3.522498429 d |
+| Recovered trial-grid period | 3.5225 d |
+| Absolute period difference | 0.000001571 d |
+| Box depth | 0.0082810622 (0.828106%) |
+| Box duration | 0.105675 d (2.5362 h) |
+| Candidate center | 353.6028701446 d relative to BJD 2454833 |
+| In-box samples | 124 |
+| Sampled events | 25 |
+| Formal box depth error | 0.0000138981 |
+| Odd/even depth difference | 0.00000149269 |
+
+The observed light curve exhibits repeated dimming and a dominant period-search peak near 3.5225 d. The folded curve shows a rounded transit profile; the fitted box is an approximation, not a physical limb-darkened model. The close grid-value comparison is not evidence for sub-second period precision: no period confidence interval, timing analysis, or red-noise calibration was performed. The formal depth error is conditional on the model and supplied independent uncertainties. Secondary peaks are consistent with harmonics or aliases; distinguishing them requires additional diagnostics. The odd/even comparison cannot independently reject eclipsing binaries. The target was deliberately selected as a known planet and only one quarter was analyzed. This result is a reproducible observational sanity check, not discovery, a new ephemeris, or survey completeness.
+
+[Original workflow plots and processed observations](https://github.com/TheABZ/exodetect/actions/runs/48092059254) are available as downloadable artifacts while retained. The FITS source, reference epoch and SHA-256 are recorded in the JSON; re-running the workflow recreates the products.
