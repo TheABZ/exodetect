@@ -44,3 +44,25 @@ The archival workflow retrieved and checked the MAST FITS file for KIC 6922244, 
 ![Observed Kepler-8 b folded transit](examples/observed_folded.svg)
 
 The figure uses medians of the processed archival CSV in 0.01-day bins centered on the recovered transit. Values are rounded to seven decimal places; sample counts and bin centers are preserved in [the summary CSV](examples/observed_folded_bins.csv). The original full-resolution observations and plot are in the archival workflow artifact. No synthetic values were substituted.
+
+## Supplementary observational sensitivity checks
+
+The processed Kepler Q4 CSV from the successful [archival workflow](https://github.com/TheABZ/exodetect/actions/runs/48092059254) was re-analyzed locally. The full fit reproduced the recorded metrics. The baseline spans 89.745446 days with a median cadence of 29.4249 minutes.
+
+| Search | Period (days) | Box depth (%) | Width (days) |
+|---|---:|---:|---:|
+| Full, 200 bins | 3.5225 | 0.828106 | 0.105675 |
+| First time segment, 200 bins | 3.5230 | 0.827608 | 0.105690 |
+| Second time segment, 200 bins | 3.5225 | 0.823524 | 0.105675 |
+| Full, 100 bins | 3.5225 | 0.828106 | 0.105675 |
+| Full, 400 bins | 3.5230 | 0.842532 | 0.096883 |
+
+At fixed full-series period, epoch and duration, withholding each of the 25 in-transit event groups in turn gave a depth range of 0.82635–0.83180%. The out-of-transit baseline was held fixed. This is an event-leverage diagnostic, not a confidence interval. Split searches use already-normalized observations, not independent detrending.
+
+The local period grid spacing is 0.0005 d (43.2 s). The catalog difference of approximately 0.136 s is therefore not a precision or uncertainty estimate. The observed sensitivity to phase resolution and data segment is one full local grid step. No population-level detection rate, new ephemeris or new planet discovery is claimed.
+
+Reproduce these diagnostics after running the archival pipeline:
+```sh
+python robustness.py observations/observed_processed.csv
+```
+The [recorded results](examples/robustness.json) and [script](robustness.py) are committed. The existing 13-test suite was rerun locally and passed. The sensitivity script was executed successfully against the archived CSV; it is not part of the original automated tests.

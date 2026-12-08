@@ -1,13 +1,14 @@
-# ExoDetect v2 — LinkedIn announcement
-Following GeoSeis AI and QuantumLab, ExoDetect explores how periodic changes in stellar brightness can reveal an orbiting planetary signal.
+# LinkedIn post — ExoDetect v2.0
 
-The project implements uncertainty-weighted box fitting, time-series detrending, phase folding and injection recovery. All 13 local tests passed, all 15 controlled synthetic trials recovered the injected 3.2-day period, and both GitHub workflows passed.
+Can repeated changes in stellar brightness reveal the orbital period of a planet we cannot see directly?
 
-Using actual Kepler Quarter 4 photometry for Kepler-8 b, ExoDetect recovered a period of 3.5225 days from 3,798 retained observations, compared with the catalog value of 3.522498429 days. The fitted transit depth was approximately 0.8281%.
+ExoDetect v2.0 investigates this question using weighted least squares, phase folding and reproducible computational experiments.
 
-This is a recovery of an already-confirmed planet, not a new discovery; the period-grid agreement is not a formal measurement uncertainty.
+The framework recovered the injected period in 15/15 controlled synthetic trials. Using 3,798 quality-filtered Kepler observations, it recovered the known Kepler-8 b signal at 3.5225 days, with an approximate box depth of 0.8281%. Separate time segments also recovered nearly identical periods. Thirteen automated tests and the original GitHub numerical and archival workflows passed.
 
-Full article: ARTICLE.md
-Repository: https://github.com/TheABZ/exodetect
-Verified workflow: https://github.com/TheABZ/exodetect/actions/runs/48092059254
-#Astrophysics #Exoplanets #ScientificComputing #ComputationalPhysics #Python #Kepler
+The work demonstrates known-signal recovery, not discovery of a new planet. The small catalog difference is not a formal period uncertainty.
+
+Source, derivations and verified results: https://github.com/TheABZ/exodetect
+Full LinkedIn article draft: https://github.com/TheABZ/exodetect/blob/main/ARTICLE.md
+
+#Astrophysics #Exoplanets #ComputationalPhysics #ScientificComputing #NumericalMethods #Kepler
