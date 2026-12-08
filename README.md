@@ -39,3 +39,8 @@ The archival workflow retrieved and checked the MAST FITS file for KIC 6922244, 
 - [Successful archival workflow and downloadable plots/processed CSV](https://github.com/TheABZ/exodetect/actions/runs/48092059254) (GitHub artifacts expire; the pipeline can regenerate them).
 - [Successful test and synthetic benchmark workflow](https://github.com/TheABZ/exodetect/actions/runs/48092059170).
 - [Full research report](REPORT_V2.md) and [LinkedIn article draft](ARTICLE.md).
+
+
+![Observed Kepler-8 b folded transit](examples/observed_folded.svg)
+
+The figure uses medians of the processed archival CSV in 0.01-day bins centered on the recovered transit. Values are rounded to seven decimal places; sample counts and bin centers are preserved in [the summary CSV](examples/observed_folded_bins.csv). The original full-resolution observations and plot are in the archival workflow artifact. No synthetic values were substituted.
