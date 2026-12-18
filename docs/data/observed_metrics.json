@@ -1,0 +1,31 @@
+{
+  "data_type": "observed Kepler PDCSAP",
+  "target": "Kepler-8 / KIC 6922244",
+  "quarter": 4,
+  "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0069/006922244/kplr006922244-2010078095331_llc.fits",
+  "expected_archive_url": "https://archive.stsci.edu/missions/kepler/lightcurves/0069/006922244/kplr006922244-2010078095331_llc.fits",
+  "sha256": "3dd9096da2753b01a1bbc2bd97b58da7526f4b98ea06c07b83c67d70abfe0224",
+  "bjd_reference": 2454833,
+  "quality_zero_count": 3798,
+  "candidate": {
+    "period": 3.5225,
+    "epoch": 353.60287014463876,
+    "duration": 0.10567499999999999,
+    "depth": 0.00828106220097613,
+    "depth_error": 0.000013898116538973284,
+    "delta_chi2": 355026.0294849615,
+    "n_in": 124,
+    "n_events": 25
+  },
+  "diagnostics": {
+    "odd_depth": 0.008281784542435222,
+    "even_depth": 0.008280291848295485,
+    "odd_even_difference": 0.000001492694139737516,
+    "events_sampled": 25,
+    "formal_depth_snr": 595.8406074488054
+  },
+  "catalog_period_days": 3.522498429,
+  "catalog_source": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-8",
+  "period_error_days": 0.0000015709999998669844,
+  "known_period_recovered": true
+}

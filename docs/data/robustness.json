@@ -1,0 +1,65 @@
+{
+  "n": 3798,
+  "baseline_days": 89.74544645188871,
+  "median_cadence_days": 0.020433953206520528,
+  "full": {
+    "period": 3.5225,
+    "epoch": 353.60287014463876,
+    "duration": 0.10567499999999999,
+    "depth": 0.00828106220097613,
+    "depth_error": 0.000013898116538973284,
+    "delta_chi2": 355026.0294849615,
+    "n_in": 124,
+    "n_events": 25
+  },
+  "split": {
+    "first": {
+      "period": 3.523,
+      "epoch": 353.60303264463874,
+      "duration": 0.10569,
+      "depth": 0.008276084024119612,
+      "depth_error": 0.00001909310988011964,
+      "delta_chi2": 187886.87306879135,
+      "n_in": 66,
+      "n_events": 13
+    },
+    "second": {
+      "period": 3.5225,
+      "epoch": 402.9201889021864,
+      "duration": 0.10567499999999999,
+      "depth": 0.00823523807535409,
+      "depth_error": 0.000020106478894677014,
+      "delta_chi2": 167756.85399038525,
+      "n_in": 59,
+      "n_events": 12
+    }
+  },
+  "phase_bins": {
+    "100": {
+      "period": 3.5225,
+      "epoch": 353.60287014463876,
+      "duration": 0.10567499999999999,
+      "depth": 0.008281062200977796,
+      "depth_error": 0.000013898116538973284,
+      "delta_chi2": 355026.0294851042,
+      "n_in": 124,
+      "n_events": 25
+    },
+    "400": {
+      "period": 3.523,
+      "epoch": 353.59862889463875,
+      "duration": 0.0968825,
+      "depth": 0.008425322816879355,
+      "depth_error": 0.0000143523501586676,
+      "delta_chi2": 344609.3502088047,
+      "n_in": 116,
+      "n_events": 25
+    }
+  },
+  "leave_one_event_depth": {
+    "n": 25,
+    "min": 0.008263531628531773,
+    "max": 0.008318019264616505
+  },
+  "note": "Previously normalized observations; diagnostic sensitivity only. Split fits are not independent detrending. No calibrated false-alarm probability."
+}

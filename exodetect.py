@@ -13,6 +13,9 @@ def search(t, flux, periods=None, bins=100, widths=(3,5,8)):
     t,flux=np.asarray(t,float),np.asarray(flux,float)
     if t.ndim!=1 or t.shape!=flux.shape or len(t)<20 or not np.all(np.isfinite(t)) or not np.all(np.isfinite(flux)) or np.ptp(t)<=0:
         raise ValueError('Need at least 20 finite paired observations spanning time')
+    widths = tuple(widths)
+    if not widths:
+        raise ValueError("At least one transit width is required")
     periods=np.linspace(1,6,1001) if periods is None else np.asarray(periods,float)
     if periods.ndim!=1 or not len(periods) or not np.all(np.isfinite(periods)) or np.any(periods<=0) or any(w<1 or w>=bins for w in widths):
         raise ValueError('Invalid search grid')

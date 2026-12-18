@@ -18,3 +18,8 @@ def test_repeatability():
 
 def test_grid():
     t,f=simulate(); b,p,s=search(t,f,[3.1,3.2,3.3]); assert b['period']==3.2 and len(s)==len(p)
+
+def test_empty_widths():
+    t, f = simulate()
+    with pytest.raises(ValueError, match="width"):
+        search(t, f, widths=[])

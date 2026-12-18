@@ -1,19 +1,54 @@
-# ExoDetect v2 — reproducible transit candidate screening
+# ExoDetect | Exoplanet Transit Modeling Workbench
 
-A computational astrophysics study of photometric time series, weighted phase-binned box searches, injection recovery and known-planet archival verification. **Synthetic benchmarks and known-planet Kepler archival recovery verified.** No new planet discovery or classifier accuracy is claimed.
+ExoDetect simulates stellar photometry and searches for periodic dimming with a weighted, phase-binned box model. The synthetic experiments test recovery under controlled conditions. Kepler-8 b is a known-planet example. Neither experiment establishes a new discovery or a survey detection rate.
+
+**Planned GitHub Pages site** — [https://theabz.github.io/exodetect/](https://theabz.github.io/exodetect/). To publish, choose **Deploy from a branch** in Settings → Pages, then select `main` and `/docs`. The static site uses relative URLs and needs no build, server-side code, external APIs or package installation.
+
+## Browser quickstart
+
+From the repository root, run the following command and open `http://127.0.0.1:4873/`. Serving the directory over HTTP allows the browser to load ES modules, local data and module workers.
+
+```sh
+python -m http.server 4873 --bind 127.0.0.1 --directory docs
+```
+
+1. **Transit Modeling** — Set the period, depth, duration, epoch, noise, sampling and seed. Compare the raw and normalized data. Adjust the trial period to see how folding aligns repeated dips.
+2. **Detection & Recovery** — Opening this lab searches the current synthetic model. Edit the grid and choose **Run search** to recompute. Select a periodogram peak or enter a period to inspect the nearest sampled trial. Compare the odd and even depths. **Run 15 trials** uses the fixed benchmark parameters independently of edits to the model.
+3. **Kepler Observations** — Inspect the recorded Q4 results and change the sensitivity plot quantity. The 50 near-transit bins summarize 552 of 3,798 retained samples. The static site contains no full time series and makes no live archive requests. Its reported fits and event-leverage extrema come from the Python study.
+
+Each chart exports a self-contained light SVG, a 2400 × 1120 PNG and numeric CSV data. Periods, epochs and durations in the calculations use days. Fractional depths convert to percentages by multiplying by 100. Empty numeric cells in exported tables denote unavailable values.
+
+## Numerical verification
+
+The Python reference is in `transit.py`. The browser modules in `docs/js/` implement the same weighted box search and median normalization. The fitted window includes its first bin and excludes the bin after its last, including across the phase seam. Candidates retain the grid origin, bin count, start and width so event counts and diagnostics use the exact fitted samples. Cycle zero at the fitted epoch is Event 1 (odd).
+
+The browser uses Mulberry32 and Box–Muller draws. NumPy uses a different random sequence, so matching seed numbers alone do not imply matching measurements. Node tests compare identical Python-generated inputs, including normalized flux, candidate parameters, periodogram scores and boundary cases. Separate tests check the browser's recovery outcomes. The archived trial table retains the original Python results.
+
+```sh
+# Node 24, with no npm install
+node --test tests/web/*.test.mjs
+
+# Python 3.10+ with compatible dependencies
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pytest -q
+```
+
+To intentionally refresh the numerical fixtures after reviewing a Python change, run `PYTHONPATH=. python tests/web/generate_fixtures.py` from the repository root, inspect the diff and rerun both suites. The Node suite also checks that the four files in `docs/data/` match the originals in `examples/`.
 
 ![Synthetic injection recovery summary](examples/recovery.svg)
 
-## Reproduce
-Python 3.10+ with compatible dependencies:
+## Python benchmarks
+
+The commands below regenerate outputs in `examples/`, including tracked results. Use a scratch copy for a comparison that preserves the historical files.
 
 ```sh
-python -m pip install -r requirements.txt
-python -m pytest -q
+python benchmark.py
 python benchmark_v2.py
 ```
 
-The original v1 demo is retained (benchmark.py, app.py); the dashboard does not expose v2 capabilities. The v2 pipeline uses transit.py. [REPORT_V2.md](REPORT_V2.md) describes the research aims, mathematical derivation, results and limitations. [Metrics](examples/metrics_v2.json) and [injection trials](examples/injection_recovery.csv) record actual offline outputs. The benchmark scripts generate the full light-curve, periodogram and folded-transit figures; the test workflow uploads these as artifacts.
+The v1 demo (`python -m streamlit run app.py`) uses the unweighted search in `exodetect.py`. The weighted v2 benchmark uses `transit.py`. [REPORT_V2.md](REPORT_V2.md) documents the derivation, experiments and limitations. [Metrics](examples/metrics_v2.json) and [injection trials](examples/injection_recovery.csv) record the offline results. Both benchmark scripts generate figures that the Python test workflow uploads as artifacts.
 
 ## Archival photometry: Kepler-8 b
 
@@ -27,7 +62,7 @@ The script downloads a specified Kepler long-cadence Q4 FITS product from MAST, 
 Data provenance: https://lightkurve.github.io/lightkurve/tutorials/1-getting-started/using-light-curve-file-products.html (Q4 example file); https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-8 (catalog reference); https://archive.stsci.edu/missions-and-data/kepler (archive).
 
 ## Verified offline results
-13 tests passed in the development environment, including a repeat run before publication. For the default injection (period 3.2 d, depth 1.2%, duration 0.18 d), the recovered period is 3.2 d, depth 1.2078%, and duration 0.16 d. Five deterministic seeds at each depth 0.3%, 0.6%, and 1.2% yielded 15/15 period recoveries within 0.03 d. This narrow test suite does not estimate detection completeness across astronomical populations. No calibrated false-alarm probabilities are provided.
+For the default injection (period 3.2 d, depth 1.2%, duration 0.18 d), the recovered period is 3.2 d, depth 1.2078%, and duration 0.16 d. Five deterministic seeds at each depth 0.3%, 0.6%, and 1.2% yielded 15/15 period recoveries within 0.03 d. This narrow test suite does not estimate detection completeness across astronomical populations. No calibrated false-alarm probabilities are provided.
 
 ## Scientific boundaries
 A phase-binned weighted box approximation is not an exact transit shape model. The running median may attenuate signals, especially across gaps and at high duty cycle; uncertainties omit baseline uncertainty and correlated noise. Eclipsing binaries, variability and systematics can produce periodic dimming. Odd/even comparison is a diagnostic, not a validation certificate. One known-planet recovery is verified; this is not a population-level performance evaluation. No radius estimate with limb darkening or dilution correction. See REPORT_V2.md.
@@ -65,4 +100,8 @@ Reproduce these diagnostics after running the archival pipeline:
 ```sh
 python robustness.py observations/observed_processed.csv
 ```
-The [recorded results](examples/robustness.json) and [script](robustness.py) are committed. The existing 13-test suite was rerun locally and passed. The sensitivity script was executed successfully against the archived CSV; it is not part of the original automated tests.
+The [recorded results](examples/robustness.json) and [script](robustness.py) are committed. The original study ran 13 Python tests. The current suite adds two regression tests. The sensitivity script was executed successfully against the archived CSV; it is not part of the original automated tests.
+
+## Author
+
+Developed by [Gabriel Chiazor Unomah](https://github.com/TheABZ) (`THEABZBRAND`) · [Substack](https://substack.com/@gabrielunomah)

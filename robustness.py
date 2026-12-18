@@ -5,7 +5,7 @@ import argparse,json
 from dataclasses import asdict
 from pathlib import Path
 import numpy as np
-from transit import clean,search,phase
+from transit import clean,search,in_transit,Candidate
 
 def run(path):
     a=np.genfromtxt(path,delimiter=',',names=True)
@@ -18,7 +18,7 @@ def run(path):
     full=fit(t,y,e); mid=(t[0]+t[-1])/2; first=t<mid
     parts={k:fit(t[m],y[m],e[m]) for k,m in [('first',first),('second',~first)]}
     resolutions={str(b):fit(t,y,e,b) for b in (100,400)}
-    mask=abs(phase(t,full['period'],full['epoch']))<full['duration']/2
+    mask=in_transit(t, Candidate(**full))
     cycles=np.rint((t-full['epoch'])/full['period']).astype(int); w=1/e**2
     depths=[]
     for k in np.unique(cycles[mask]):

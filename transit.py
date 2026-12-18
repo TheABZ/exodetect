@@ -1,5 +1,5 @@
 """Weighted, phase-binned box search. Time in days, flux dimensionless."""
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass
 import numpy as np
 from scipy.ndimage import median_filter
 
@@ -13,6 +13,10 @@ class Candidate:
     delta_chi2: float
     n_in: int
     n_events: int
+    origin: float
+    bins: int
+    start_bin: int
+    width_bins: int
 
 def clean(t, f, e):
     t,f,e=map(lambda a:np.asarray(a,float),(t,f,e))
@@ -41,16 +45,27 @@ def detrend(t,f,e,window_days=1.5):
 def phase(t,period,epoch):
     return (np.asarray(t)-epoch+period/2)%period-period/2
 
+def phase_bins(t, origin, period, bins):
+    return np.floor(((np.asarray(t) - origin) % period) / period * bins).astype(int).clip(0, bins - 1)
+
+def window_mask(idx, bins, start, width):
+    return (idx - start) % bins < width
+
+def in_transit(t, c):
+    """Use the original grid and half-open circular window, even on subsets."""
+    idx = phase_bins(t, c.origin, c.period, c.bins)
+    return window_mask(idx, c.bins, c.start_bin, c.width_bins)
+
 def search(t,f,e,periods,durations=(.10,.16,.22),bins=200):
     """Weighted box least squares on a circular phase grid (approximate BLS).
     Score = chi-square improvement over a flat mean; not a false alarm probability.
     """
     t,f,e=clean(t,f,e); periods=np.asarray(periods,float); durations=np.asarray(durations,float)
     if periods.ndim!=1 or not len(periods) or not np.isfinite(periods).all() or np.any(periods<=0) or durations.ndim!=1 or not len(durations) or not np.isfinite(durations).all() or np.any(durations<=0) or bins<20: raise ValueError('Invalid search grid')
-    t0=t[0]; tt=t-t0; w=1/e**2; wy=w*f; W=w.sum(); Y=wy.sum()
+    t0=t[0]; w=1/e**2; wy=w*f; W=w.sum(); Y=wy.sum()
     scores=np.full(len(periods),np.nan); best=None
     for j,p in enumerate(periods):
-        idx=np.floor((tt%p)/p*bins).astype(int).clip(0,bins-1)
+        idx=phase_bins(t, t0, p, bins)
         n=np.bincount(idx,minlength=bins); a=np.bincount(idx,w,minlength=bins); b=np.bincount(idx,wy,minlength=bins)
         def windows(v,k):
             cs=np.r_[0.,np.cumsum(np.tile(v,2))]; return cs[k:k+bins]-cs[:bins]
@@ -67,14 +82,17 @@ def search(t,f,e,periods,durations=(.10,.16,.22),bins=200):
             z=int(np.argmax(power)); val=float(power[z]); scores[j]=np.nanmax([scores[j],val]);
             if best is None or val>best.delta_chi2:
                 epoch=t0+((z+k/2)%bins)*p/bins; dur=k*p/bins
-                mask=abs(phase(t,p,epoch))<dur/2
+                mask = window_mask(idx, bins, z, k)
                 events=np.unique(np.rint((t[mask]-epoch)/p)).size
-                best=Candidate(float(p),float(epoch),float(dur),float(depth[z]),float(np.sqrt(var[z])),val,int(ni[z]),int(events))
+                best=Candidate(float(p),float(epoch),float(dur),float(depth[z]),float(np.sqrt(var[z])),val,int(ni[z]),int(events),
+                               float(t0), bins, z, k)
     if best is None: raise ValueError('No adequately sampled window')
     return best,scores
 
 def diagnostics(t,f,e,c):
-    t,f,e=clean(t,f,e); inside=abs(phase(t,c.period,c.epoch))<c.duration/2
+    """Event 1 is cycle zero at the fitted epoch. Even cycles are odd events."""
+    t,f,e=clean(t,f,e)
+    inside = in_transit(t, c)
     cycle=np.rint((t-c.epoch)/c.period).astype(int); w=1/e**2
     def depth(mask):
         if mask.sum()<3 or (~inside).sum()<3:return None

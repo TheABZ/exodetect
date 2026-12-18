@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="author" content="Gabriel Chiazor Unomah (THEABZBRAND)" />
+    <title>ExoDetect | Exoplanet Transit Modeling Workbench</title>
+    <link rel="icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./js/main.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="frame hero">
+        <svg
+          class="sky"
+          viewBox="0 0 760 176"
+          aria-hidden="true"
+          preserveAspectRatio="xMidYMid slice"
+        >
+          <defs>
+            <radialGradient id="halo">
+              <stop stop-color="#ffb359" stop-opacity=".9" />
+              <stop offset=".45" stop-color="#ff913a" stop-opacity=".4" />
+              <stop offset=".6" stop-color="#ff8637" stop-opacity=".12" />
+              <stop offset="1" stop-color="#ff7835" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="sun" cx=".38" cy=".38" r=".66">
+              <stop stop-color="#fff6c0" />
+              <stop offset=".53" stop-color="#ffc76f" />
+              <stop offset=".88" stop-color="#fa8631" />
+              <stop offset=".97" stop-color="#ffac57" />
+              <stop offset="1" stop-color="#fff5bc" />
+            </radialGradient>
+            <radialGradient id="umbra" cx=".66" cy=".54" r=".68">
+              <stop stop-color="#050919" />
+              <stop offset=".74" stop-color="#0a1325" />
+              <stop offset=".95" stop-color="#334461" />
+              <stop offset="1" stop-color="#a0c6ee" />
+            </radialGradient>
+            <filter id="grain">
+              <feTurbulence baseFrequency=".33" numOctaves="5" seed="9" />
+              <feColorMatrix type="saturate" values="0" />
+              <feComposite in2="SourceGraphic" operator="in" />
+            </filter>
+            <pattern
+              id="stars"
+              width="197"
+              height="99"
+              patternUnits="userSpaceOnUse"
+              fill="#b1d9ff"
+            >
+              <circle cx="15" cy="57" r="1" />
+              <circle cx="43" cy="22" r=".7" />
+              <circle cx="132" cy="13" r="1.2" />
+              <circle cx="160" cy="82" r=".8" />
+              <circle cx="90" cy="43" r=".6" />
+              <circle cx="77" cy="85" r=".7" />
+              <circle cx="193" cy="38" r=".65" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#stars)" opacity=".6" />
+          <g transform="translate(481 88) rotate(-13)" fill="none" stroke="#7fabc9">
+            <ellipse rx="348" ry="93" opacity=".27" />
+            <ellipse rx="287" ry="70" stroke-dasharray="3 6" opacity=".54" />
+            <ellipse rx="217" ry="54" opacity=".45" />
+            <circle cx="-217" r="4" fill="#94d8ff" />
+            <path d="M-440 0H411" stroke-dasharray="2 7" opacity=".37" />
+            <circle r="154" fill="url(#halo)" stroke="none" />
+            <circle r="64" fill="url(#sun)" stroke="#ffe4a3" />
+            <circle
+              r="64"
+              fill="white"
+              filter="url(#grain)"
+              opacity=".38"
+              style="mix-blend-mode: overlay"
+            />
+            <path d="M-257 0H273" stroke="#ffe7bb" opacity=".68" />
+            <circle cx="34" r="23" fill="url(#umbra)" stroke="#f6c593" stroke-width="1.3" />
+            <path d="M34 -32V-26M34 26V32M2 0H8M60 0H66" stroke="white" />
+          </g>
+        </svg>
+        <div class="identity">
+          <h1>
+            <svg width="45" height="45" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <circle cx="24" cy="24" r="16" stroke="#62ABEF" stroke-width="2.5" />
+              <path
+                d="M7 21Q-11 40 23 29T41 15"
+                stroke="#55C8AF"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+              <circle cx="36" cy="13" r="5" fill="#E6A45D" stroke="#080F1C" stroke-width="2" /></svg
+            >Exo<span>Detect</span>
+          </h1>
+          <div class="subtitle">Exoplanet Transit Modeling Workbench</div>
+          <span class="badge">Built by Gabriel Chiazor Unomah · THEABZBRAND</span>
+        </div>
+      </div>
+    </header>
+    <div class="bar">
+      <div class="frame">
+        <nav aria-label="Laboratories">
+          <a href="#transit"
+            ><svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8" />
+              <circle cx="15" cy="11" r="3" fill="currentColor" />
+              <path d="M1 15L23 8" /></svg
+            >Transit Modeling</a
+          >
+          <a href="#detection"
+            ><svg viewBox="0 0 24 24"><path d="M2 14h4l2-5 3 10 3-16 3 11h5" /></svg>Detection &amp;
+            Recovery</a
+          >
+          <a href="#kepler"
+            ><svg viewBox="0 0 24 24">
+              <path d="M4 10l13-7 4 8-14 5zM12 14l-4 7M12 14l5 7M3 12l1 3" /></svg
+            >Kepler Observations</a
+          >
+        </nav>
+        <div class="shortcuts"><button id="jump">View plots ↓</button></div>
+        <button id="guides" aria-pressed="true">Segment Guides: <b>Show</b> / <b>Hide</b></button>
+      </div>
+    </div>
+    <main class="frame">
+      <div id="lab-transit"></div>
+      <div id="lab-detection" hidden></div>
+      <div id="lab-kepler" hidden></div>
+    </main>
+    <footer class="frame">
+      <span
+        >ExoDetect Exoplanet Transit Modeling Workbench — Developed by Gabriel Chiazor Unomah
+        (THEABZBRAND)</span
+      >
+      <div>
+        <a href="https://github.com/TheABZ/exodetect">Repository ↗</a
+        ><a href="https://github.com/TheABZ">GitHub ↗</a
+        ><a href="https://substack.com/@gabrielunomah">Substack ↗</a>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -27,3 +27,16 @@ def test_invalid():
 
 def test_diagnostic():
     t,f,e=injection();c,_=search(t,f,e,[3.2]);d=diagnostics(t,f,e,c);assert d['odd_depth']>0 and d['even_depth']>0
+
+def test_exact_boundary_membership():
+    from transit import in_transit
+    t = np.arange(120.)
+    f = np.where(t % 20 == 0, np.where(t % 40 == 0, .98, .99), 1.)
+    e = np.ones_like(t)
+    c, _ = search(t, f, e, [20], durations=[1], bins=20)
+    np.testing.assert_array_equal(in_transit(t, c), t % 20 == 0)
+    d = diagnostics(t, f, e, c)
+    assert c.n_in == c.n_events == d['events_sampled'] == 6
+    assert c.depth == pytest.approx(.015)
+    assert d['odd_depth'] == pytest.approx(.02)
+    assert d['even_depth'] == pytest.approx(.01)
