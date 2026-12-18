@@ -5,9 +5,20 @@ import { presets, defaults } from './presets.mjs';
 import { prepare } from '../upload.mjs';
 import { specs } from '../state.mjs';
 import { phase } from './phase.mjs';
-import { properties } from './limb-darkening.mjs';
+import { properties, transitFlux } from './limb-darkening.mjs';
 import { geometryView } from './geometry.mjs';
 import { characterizationPanel, showCharacterization } from './characterization.mjs';
+
+// Resolve short ingress even on a full-period axis.
+function modelCurve(model, span) {
+  if (model.mode === 'box') return box(Math.min(2 * span, model.duration), model.depth, span);
+  const extent = Math.min(span, (model.period * Math.asin(1.75 / model.a)) / (2 * Math.PI));
+  const curve = Array.from({ length: 401 }, (_, i) => {
+    const dt = extent * (i / 200 - 1);
+    return [dt, transitFlux(dt, model)];
+  });
+  return extent === span ? curve : [[-span, 1], ...curve, [span, 1]];
+}
 
 export function mountTransit(root, state) {
   root.innerHTML = `<div class="metrics"></div><div class="workbench">
@@ -34,20 +45,19 @@ export function mountTransit(root, state) {
  )}
  </aside>
  <div class="stack">
- <div class="pair">
- ${figure(
-   'phase-fold',
-   '02',
-   'Phase-folded transit',
-   'Fold at trial period P using <b>φ = ((t − T + P/2) mod P) − P/2</b>. A mismatch spreads out the dips. The central view shows the trial model. Hover or drag to move the planet. All samples remain in the CSV.',
- )}
  ${figure(
    'geometry',
-   '03',
-   'Transit geometry',
-   'The dashed line marks b at conjunction. The orbit follows <b>x = a sin θ, y = b cos θ</b> in stellar radii, with θ = 2πφ/P. At b ≥ 1 + p the planet misses the disk. Box mode shows a schematic crossing.',
+   '02',
+   'Orbital system',
+   'The oblique view enlarges both bodies for visibility. The transit disc shows the observer’s projection <b>x = a sin θ, y = b cos θ</b> with θ = 2πφ. Cyan marks a primary transit and amber marks the planet passing behind the star. The model includes only stellar flux. Box mode uses a schematic central chord. Color illustrates temperature. Scrub with ← / → or hold Shift for larger steps. Export the projected disc or its crossing samples below.',
  )}
- </div>
+ ${figure(
+   'phase-fold',
+   '03',
+   'Phase-folded transit',
+   'Fold at trial period P using <b>Δt = ((t − T + P/2) mod P) − P/2</b>. The displayed phase φ = Δt/P. A mismatch spreads out the dips. Hover to scrub, zoom to loop over the transit, or pin the current model for comparison. CSV retains every folded sample.',
+   '<div class="compare"><button id="zoom" aria-pressed="false">Transit zoom</button><button id="pin" aria-pressed="false">Pin Curve</button></div>',
+ )}
  ${characterizationPanel('characterization', '05', 'Planet characterization')}
  ${figure(
    'light-curve',
@@ -69,18 +79,30 @@ export function mountTransit(root, state) {
     'afterend',
     '<div class="fields"></div><div class="row"><button id="align">Match model</button><span>Fold controls only</span></div>',
   );
-  el('#geometry .chart-foot').insertAdjacentHTML(
-    'afterend',
-    '<div class="row"><button id="play" aria-pressed="false">Play</button><output></output></div><input type="range" min="-1000" max="1000" value="0" aria-label="Scrub transit"><p class="note" id="crossing"></p>',
-  );
+  let pinned = null,
+    zoom = false;
+  el('#pin').onclick = () => {
+    pinned = pinned ? null : { ...state, custom: undefined, period: trial.foldPeriod };
+    el('#pin').textContent = pinned ? 'Clear Pin' : 'Pin Curve';
+    el('#pin').setAttribute('aria-pressed', !!pinned);
+    fold(false);
+  };
+  el('#zoom').onclick = () => {
+    zoom = !zoom;
+    el('#zoom').textContent = zoom ? 'Full orbit' : 'Transit zoom';
+    el('#zoom').setAttribute('aria-pressed', zoom);
+    fold();
+  };
   const geometry = geometryView(el('#geometry'));
   const trial = { foldPeriod: state.period, foldEpoch: state.epoch };
   let raw,
     norm,
     acceptedWindow = state.window;
-  function fold() {
+  let span;
+  function fold(reset = true) {
     const offsets = norm.t.map((t) => phase(t, trial.foldPeriod, trial.foldEpoch));
-    const { curve, extent: span } = geometry.reset({ ...state, period: trial.foldPeriod });
+    const model = { ...state, period: trial.foldPeriod };
+    if (reset) span = geometry.reset(model, zoom);
 
     const data = points(offsets, norm.f);
     plot('phase-fold', {
@@ -99,8 +121,11 @@ export function mountTransit(root, state) {
         {
           name: 'Model',
           color: 'gold',
-          data: state.mode === 'limb' ? curve : box(state.duration, state.depth, span),
+          data: modelCurve(model, span),
         },
+        ...(pinned
+          ? [{ name: 'Pinned model', color: 'purple', dash: '7 5', data: modelCurve(pinned, span) }]
+          : []),
       ],
       table: {
         fields: ['time_d', 'offset_d', 'normalized_flux', 'normalized_error'],
@@ -183,7 +208,8 @@ export function mountTransit(root, state) {
     });
     fold();
   }
-  function characterize() {
+  function characterize(key) {
+    if (key === 'teff') geometry.temperature(state.teff);
     showCharacterization('characterization', state, properties(state));
   }
   function refresh(key) {

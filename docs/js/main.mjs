@@ -1,4 +1,5 @@
 /** @author Gabriel Chiazor Unomah (THEABZBRAND) */
+import { atmosphere } from './motion.mjs';
 import { mountTransit } from './transit/view.mjs';
 import { mountDetection } from './detection/view.mjs';
 import { mountKepler } from './kepler/view.mjs';
@@ -8,9 +9,10 @@ import { mountUpload } from './upload.mjs';
 const state = restore(location.href);
 const theme = document.querySelector('#theme');
 const message = document.querySelector('#share-status');
+let shareTimer;
 function setTheme(light) {
   document.documentElement.dataset.theme = light ? 'light' : 'dark';
-  theme.textContent = light ? '☾ Dark' : '☼ Light';
+  theme.querySelector('span').textContent = light ? 'Dark' : 'Light';
   theme.setAttribute('aria-pressed', light);
   window.dispatchEvent(new Event('themechange'));
 }
@@ -22,6 +24,8 @@ document.querySelector('#share').onclick = async () => {
   try {
     await navigator.clipboard.writeText(url);
     message.textContent = 'Link copied.' + note;
+    clearTimeout(shareTimer);
+    shareTimer = setTimeout(() => (message.textContent = ''), 3000);
   } catch {
     window.prompt('Copy the model link.' + note, url);
   }
@@ -32,18 +36,11 @@ mountUpload(state, () => {
 });
 const labs = { transit: mountTransit, detection: mountDetection, kepler: mountKepler };
 const toggle = document.querySelector('#guides');
-let show = true;
-// Keep the planetary disk in view when the mobile hero crops the orbit.
-const phone = matchMedia('(max-width:620px)');
-function fitSky() {
-  document
-    .querySelector('.sky')
-    .setAttribute('viewBox', phone.matches ? '0 0 600 176' : '0 0 760 176');
-}
-phone.addEventListener('change', fitSky);
-fitSky();
+let show = false;
+atmosphere();
 document.querySelector('#jump').onclick = () => {
-  document.querySelector('main > :not([hidden]) .panel:has(.plot):not([hidden])')?.scrollIntoView();
+  const first = document.querySelector('main > :not([hidden]) .panel:has(.plot):not([hidden])');
+  first?.scrollIntoView();
 };
 toggle.onclick = () => {
   show = !show;
@@ -60,6 +57,7 @@ async function navigate() {
     document.getElementById('lab-' + name).hidden = name !== current;
   }
   const root = document.getElementById('lab-' + current);
+  document.querySelector('#load').hidden = current === 'kepler';
   document.querySelector('.data-bar').classList.toggle('kepler', current === 'kepler');
   document.dispatchEvent(new Event('labchange'));
   message.textContent = '';

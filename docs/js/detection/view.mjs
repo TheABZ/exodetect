@@ -1,3 +1,4 @@
+import { alignment, scanner } from './motion.mjs';
 import { panel, figure, metrics, controls, points, box } from '../ui.mjs';
 import { plot } from '../plot.mjs';
 import { prepare } from '../upload.mjs';
@@ -61,7 +62,8 @@ export async function mountDetection(root, state) {
    'candidate',
    '06',
    'Phase-folded candidate',
-   'Folding around the fitted center stacks repeated events. The green box spans <b>D = kP/B</b> for k of B phase bins. More bins refine its edges but do not recover missing observations. The in-box sample is selected by the same half-open bins as the fit.',
+   'Folding around the fitted center stacks repeated events. The green box spans <b>D = kP/B</b> for k of B phase bins. More bins refine its edges but do not recover missing observations. The in-box sample is selected by the same half-open bins as the fit. Sweep to Candidate starts with an offset period and folds each point again as the period approaches the fitted value. Exports retain the fitted data.',
+   '<div class="row"><button id="sweep" aria-pressed="false">Sweep to Candidate</button><span id="sweep-period"></span></div>',
  )}
  ${figure(
    'residuals',
@@ -88,6 +90,8 @@ export async function mountDetection(root, state) {
  <div class="panel"><h2>Trial results</h2><div class="scroll"><table><thead><tr><th>Depth (%)</th><th>Seed</th><th>Period (d)</th><th>Fit (%)</th><th>Δχ²</th><th>Recovered</th></tr></thead><tbody></tbody></table></div></div>
  </div></div>`;
   const el = (s) => root.querySelector(s);
+  const scan = scanner(root),
+    sweep = alignment(root);
   const reference = parseCSV(await (await fetch('./data/injection_recovery.csv')).text(), fields);
   let computed, worker, input, signature, options, result, selected, source;
   const masks = [];
@@ -187,6 +191,7 @@ export async function mountDetection(root, state) {
   }
   function candidate(selection) {
     selected = selection;
+    sweep.set(input, selection.candidate);
     const { candidate: c, diagnostics: d } = selection;
     el('#pick').value = +c.period.toPrecision(12);
     el('.metrics').hidden = false;
@@ -348,6 +353,7 @@ export async function mountDetection(root, state) {
     recovery(e.target.selectedIndex ? computed : reference);
   };
   function stop() {
+    scan.stop();
     worker?.terminate();
     worker = null;
     updateMasks();
@@ -362,6 +368,7 @@ export async function mountDetection(root, state) {
     const scanning = job === 'search';
     const status = el(scanning ? '#status' : '#progress');
     if (scanning) {
+      sweep.stop();
       el('.metrics').hidden = el('#results').hidden = true;
       el('#stats').textContent = '';
       signature = modelKey();
@@ -383,6 +390,7 @@ export async function mountDetection(root, state) {
         return;
       }
     }
+    if (scanning) scan.start();
     worker = new Worker(new URL('./search.worker.mjs', import.meta.url), { type: 'module' });
     for (const field of root.querySelectorAll('#grid input')) field.disabled = scanning;
     updateMasks();
@@ -400,6 +408,7 @@ export async function mountDetection(root, state) {
     };
     worker.onmessage = ({ data }) => {
       if (data.progress !== undefined) {
+        if (scanning) scan.update(data.progress);
         status.textContent = Math.round(data.progress * 100) + '% complete';
         return;
       }

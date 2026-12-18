@@ -1,13 +1,13 @@
 import { save } from './export.mjs';
 const ns = 'http://www.w3.org/2000/svg';
 const night = {
-  blue: '#62ABEF',
-  green: '#55C8AF',
+  blue: '#56C6FA',
+  green: '#4CE5CC',
   gold: '#E6A45D',
   purple: '#B6A1FB',
   text: '#A4B9D1',
   grid: '#23344A',
-  bg: '#0B1626',
+  bg: '#081423',
 };
 const day = {
   blue: '#1265A2',
@@ -87,7 +87,10 @@ function draw(config, width, print = false) {
     text(right, 34, 'ExoDetect', { 'text-anchor': 'end' });
     let cursor = left;
     for (const s of series) {
-      line(cursor, 60, cursor + 22, 60, palette[s.color], { 'stroke-width': 4 });
+      line(cursor, 60, cursor + 22, 60, palette[s.color], {
+        'stroke-width': 4,
+        'stroke-dasharray': s.dash || 'none',
+      });
       text(cursor + 30, 65, s.name, { 'text-anchor': 'start' });
       cursor += s.name.length * 9 + 55;
     }
@@ -114,7 +117,7 @@ function draw(config, width, print = false) {
   if (Number.isFinite(marker))
     line(X(marker), top, X(marker), bottom, palette.gold, { 'stroke-dasharray': '5 4' });
   // Encode each scatter series as a single round-capped path.
-  for (const { data, color, type = 'line' } of series) {
+  for (const { data, color, type = 'line', dash } of series) {
     let d = '',
       move = true;
     for (const [a, b] of data) {
@@ -142,12 +145,14 @@ function draw(config, width, print = false) {
       d,
       fill: 'none',
       stroke: palette[color],
+      ...(dash ? { 'stroke-dasharray': dash } : {}),
       'stroke-linecap': type === 'bars' ? 'butt' : 'round',
       'stroke-width': weight * (print ? 1.45 : 1),
       opacity: type === 'dots' && data.length > 500 ? 0.73 : 1,
     });
   }
   if (!print) {
+    svg.plotArea = { X, Y, top, bottom, left, right };
     const cursor = line(0, top, 0, bottom, palette.text, { visibility: 'hidden' });
     const tip = add('g', { visibility: 'hidden' });
     add('rect', { width: 146, height: 27, rx: 4, fill: '#243B55' }, undefined, tip);
@@ -222,7 +227,10 @@ export function plot(id, config) {
     host.replaceChildren(draw(model, host.clientWidth));
     const palette = document.documentElement.dataset.theme === 'light' ? day : night;
     panel.querySelector('.legend').innerHTML = config.series
-      .map((s) => `<span style="--key:${palette[s.color]}">${s.name}</span>`)
+      .map(
+        (s) =>
+          `<span class="${s.dash ? 'dashed' : ''}" style="--key:${palette[s.color]}">${s.name}</span>`,
+      )
       .join('');
   };
   charts.set(host, render);
