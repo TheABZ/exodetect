@@ -4,6 +4,8 @@ ExoDetect simulates stellar photometry, searches light curves for periodic dimmi
 
 [GitHub Pages](https://theabz.github.io/exodetect/) serves `main:/docs`. The workbench uses native ES modules, a Web Worker and SVG. It needs no build, backend or external API.
 
+**Research manuscript**  ·  [Recovering Periodic Exoplanet Transit Signatures from Irregular Photometry](ExoDetect-Manuscript.pdf)  ·  [Download PDF](https://github.com/TheABZ/exodetect/raw/refs/heads/main/ExoDetect-Manuscript.pdf) (13 pages, 964 KB)
+
 ## Browser quickstart
 
 From the repository root, start a static server and open `http://127.0.0.1:4873/`.
