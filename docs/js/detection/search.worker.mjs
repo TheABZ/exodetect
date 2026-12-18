@@ -1,3 +1,4 @@
+import { gls } from './lomb-scargle.mjs';
 import { search } from './bls.mjs';
 import { recover } from './recovery.mjs';
 
@@ -5,7 +6,12 @@ import { recover } from './recovery.mjs';
 self.onmessage = ({ data: { job, data, options } }) => {
   const report = (progress) => postMessage({ progress });
   try {
-    const result = job === 'search' ? search(data, options, report) : recover(report);
+    if (job === 'recover') {
+      postMessage({ result: recover(report) });
+      return;
+    }
+    const result = search(data, options, (p) => report(p * 0.6));
+    result.gls = gls(data, options.periods, (p) => report(0.6 + 0.4 * p));
     postMessage({ result });
   } catch (error) {
     postMessage({ error: error.message });

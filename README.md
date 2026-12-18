@@ -1,22 +1,31 @@
-# ExoDetect | Exoplanet Transit Modeling Workbench
+# ExoDetect | Exoplanet Transit Modeling, Characterization & Vetting Workbench
 
-ExoDetect simulates stellar photometry and searches for periodic dimming with a weighted, phase-binned box model. The synthetic experiments test recovery under controlled conditions. Kepler-8 b is a known-planet example. Neither experiment establishes a new discovery or a survey detection rate.
+ExoDetect simulates stellar photometry, searches light curves for periodic dimming and screens candidate signals. The synthetic experiments measure recovery under controlled conditions. Kepler-8 b is a known-planet example.
 
-**Planned GitHub Pages site** — [https://theabz.github.io/exodetect/](https://theabz.github.io/exodetect/). To publish, choose **Deploy from a branch** in Settings → Pages, then select `main` and `/docs`. The static site uses relative URLs and needs no build, server-side code, external APIs or package installation.
+[GitHub Pages](https://theabz.github.io/exodetect/) serves `main:/docs`. The workbench uses native ES modules, a Web Worker and SVG. It needs no build, backend or external API.
 
 ## Browser quickstart
 
-From the repository root, run the following command and open `http://127.0.0.1:4873/`. Serving the directory over HTTP allows the browser to load ES modules, local data and module workers.
+From the repository root, start a static server and open `http://127.0.0.1:4873/`.
 
 ```sh
 python -m http.server 4873 --bind 127.0.0.1 --directory docs
 ```
 
-1. **Transit Modeling** — Set the period, depth, duration, epoch, noise, sampling and seed. Compare the raw and normalized data. Adjust the trial period to see how folding aligns repeated dips.
-2. **Detection & Recovery** — Opening this lab searches the current synthetic model. Edit the grid and choose **Run search** to recompute. Select a periodogram peak or enter a period to inspect the nearest sampled trial. Compare the odd and even depths. **Run 15 trials** uses the fixed benchmark parameters independently of edits to the model.
-3. **Kepler Observations** — Inspect the recorded Q4 results and change the sensitivity plot quantity. The 50 near-transit bins summarize 552 of 3,798 retained samples. The static site contains no full time series and makes no live archive requests. Its reported fits and event-leverage extrema come from the Python study.
+1. **Transit Modeling** — Choose a box or a quadratic limb-darkened transit. Hover, scrub or play the folded model to see the projected orbit. Adjust the host star, noise and cadence, then compare raw and normalized flux.
+2. **Detection & Recovery** — Run a weighted box least squares (BLS) search. Select a peak, overlay generalized Lomb–Scargle (GLS), inspect residuals in ppm and review the vetting flags. **Mask Candidate & Search Residuals** removes the strongest BLS window even when another peak is selected. Clear masks to restore all samples. **Run 15 trials** repeats the fixed synthetic benchmark independently of the current input.
+3. **Kepler Observations** — Inspect the archived Q4 results. The 50 near-transit bins summarize 552 of 3,798 retained samples. The Python study supplies the fits, sensitivity results and event-leverage extrema.
 
-Each chart exports a self-contained light SVG, a 2400 × 1120 PNG and numeric CSV data. Periods, epochs and durations in the calculations use days. Fractional depths convert to percentages by multiplying by 100. Empty numeric cells in exported tables denote unavailable values.
+**Load Custom Light Curve** accepts a local CSV file up to 8 MiB or pasted rows in either of the first two labs. Provide 20–50,000 finite samples spanning time in days, with an optional `time,flux,flux_err` header. Positive errors give inverse-variance weights. Omitting the error column gives equal weights and disables formal significance estimates. The browser sorts the rows and divides by a running median or a single global median. Lab 02 searches the normalized observations automatically.
+
+**Copy Shareable Link** includes the lab, theme, model, sampling and stellar parameters. Measurements and masks stay in the current tab. Each figure exports a self-contained light SVG, a 2400 × 1120 PNG (2400 × 1680 for geometry) and a numeric CSV. The periodogram CSV includes both original scores. Empty cells denote unavailable values.
+
+## Model assumptions and vetting
+
+- The circular, instantaneous transit model integrates the quadratic intensity law of Mandel & Agol (2002) over occulted stellar rings. It integrates fully covered rings analytically and uses 32-point Gauss–Legendre quadrature for partial coverage.
+- Radius uses R★√δ. Limb darkening, grazing and dilution can bias it. The size labels change at 1, 3 and 8 Earth radii. Transit depth alone cannot determine mass or atmosphere. The Kepler estimate of a/R★ assumes negligible planet mass and is independent of the geometry slider. Equilibrium temperature assumes uniform heat redistribution and the chosen Bond albedo.
+- SDE measures the peak BLS score above the grid mean in population standard deviations. GLS fits a floating mean and a sinusoid on the same period grid. Its power is the fractional reduction in weighted squared error. The overlay scales BLS by its peak. Neither statistic gives a false-alarm probability here.
+- Odd/even and half-period eclipse checks flag differences at 3σ and 5σ under independent errors. The secondary baseline excludes both windows. Fewer than three sampled events warrant inspection. The optional limb fit scans a small set of durations and impact parameters with a timing adjustment of up to one phase bin. Treat U/V shape and the badges as screening aids. Overlapping transits and aliases can survive or be lost during masking.
 
 ## Numerical verification
 

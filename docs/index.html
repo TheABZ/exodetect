@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="author" content="Gabriel Chiazor Unomah (THEABZBRAND)" />
-    <title>ExoDetect | Exoplanet Transit Modeling Workbench</title>
+    <title>ExoDetect | Exoplanet Transit Modeling, Characterization &amp; Vetting Workbench</title>
     <link rel="icon" href="./icon.svg" />
     <link rel="stylesheet" href="./styles.css" />
     <script type="module" src="./js/main.mjs"></script>
@@ -94,7 +94,9 @@
               <circle cx="36" cy="13" r="5" fill="#E6A45D" stroke="#080F1C" stroke-width="2" /></svg
             >Exo<span>Detect</span>
           </h1>
-          <div class="subtitle">Exoplanet Transit Modeling Workbench</div>
+          <div class="subtitle">
+            Exoplanet Transit Modeling, Characterization &amp; Vetting Workbench
+          </div>
           <span class="badge">Built by Gabriel Chiazor Unomah · THEABZBRAND</span>
         </div>
       </div>
@@ -119,11 +121,48 @@
             >Kepler Observations</a
           >
         </nav>
-        <div class="shortcuts"><button id="jump">View plots ↓</button></div>
-        <button id="guides" aria-pressed="true">Segment Guides: <b>Show</b> / <b>Hide</b></button>
+
+        <div class="tools">
+          <button id="theme" aria-label="Dark / Light theme" aria-pressed="false">☼ Light</button>
+          <button id="share">Copy Shareable Link</button>
+          <button id="guides" aria-pressed="true">Segment Guides: <b>Show</b> / <b>Hide</b></button>
+        </div>
       </div>
     </div>
     <main class="frame">
+      <div class="data-bar">
+        <button id="load">Load Custom Light Curve</button>
+        <div class="shortcuts"><button id="jump">View plots ↓</button></div>
+        <span id="data-info"></span><button id="unload" hidden>Return to simulation</button>
+      </div>
+      <div id="share-status" role="status"></div>
+      <dialog id="upload" aria-labelledby="upload-title">
+        <div class="row">
+          <h2 id="upload-title">Load Custom Light Curve</h2>
+          <form method="dialog"><button aria-label="Close">✕</button></form>
+        </div>
+        <p>
+          Upload a CSV or paste 20–50,000 rows below. Use time in days, flux and optionally positive
+          flux errors. Omit the header or use the column names shown. Two columns use equal weights.
+        </p>
+        <input type="file" accept=".csv,text/csv" id="file" aria-label="CSV file" />
+        <textarea
+          spellcheck="false"
+          wrap="off"
+          id="paste"
+          aria-label="Paste light curve"
+          placeholder="time,flux,flux_err&#10;0.025,0.9998,0.001"
+        ></textarea>
+        <label
+          ><input id="normalize" type="checkbox" checked /> Detrend with the running median</label
+        >
+        <p class="note">
+          When unchecked, flux is scaled once by the global median. Your measurements stay on this
+          device and are excluded from shared links. Detection runs automatically in Lab 02.
+        </p>
+        <p id="input-error" class="warn" role="alert"></p>
+        <button class="primary" id="import">Use light curve</button>
+      </dialog>
       <div id="lab-transit"></div>
       <div id="lab-detection" hidden></div>
       <div id="lab-kepler" hidden></div>

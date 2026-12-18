@@ -1,5 +1,8 @@
 import { inside, roundEven } from '../transit/phase.mjs';
 
+import { secondaryEclipse } from './vetting.mjs';
+export { sde, secondaryEclipse, maskCandidate, vetting } from './vetting.mjs';
+
 export function diagnostics({ t, f, e }, c) {
   // Cycle 0 is Event 1. Both groups use the same out-of-transit mean.
   const groups = Array.from({ length: 3 }, () => ({ n: 0, w: 0, y: 0 }));
@@ -26,6 +29,10 @@ export function diagnostics({ t, f, e }, c) {
     warnings.push('Odd/even comparison requires three measurements per group.');
   return {
     baseline,
+    secondary: secondaryEclipse({ t, f, e }, c),
+    // The shared baseline cancels in the difference.
+    parity_snr:
+      a === null || b === null ? null : Math.abs(a - b) / Math.sqrt(1 / odd.w + 1 / even.w),
     odd_depth: a,
     even_depth: b,
     odd_even_difference: a === null || b === null ? null : Math.abs(a - b),

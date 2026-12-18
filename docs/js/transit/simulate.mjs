@@ -1,4 +1,5 @@
 /** @author Gabriel Chiazor Unomah (THEABZBRAND) */
+import { transitFlux } from './limb-darkening.mjs';
 import { phase } from './phase.mjs';
 import { defaults } from './presets.mjs';
 
@@ -15,10 +16,8 @@ export function baselineAt(t) {
   return 1 + 0.004 * Math.sin((2 * Math.PI * t) / 9) + 0.002 * Math.cos((2 * Math.PI * t) / 16);
 }
 export function simulate(options = {}) {
-  const { period, duration, depth, epoch, noise, baseline, cadence, missing, seed } = {
-    ...defaults,
-    ...options,
-  };
+  const model = { ...defaults, ...options };
+  const { period, duration, depth, epoch, noise, baseline, cadence, missing, seed } = model;
   if (
     ![period, duration, depth, epoch, noise, baseline, cadence, missing].every(Number.isFinite) ||
     !(
@@ -41,10 +40,14 @@ export function simulate(options = {}) {
   for (let i = 0; i * cadence < baseline; i++) if (random() > missing) times.push(i * cadence);
   const t = Float64Array.from(times);
   const e = t.map(() => noise * (0.7 + 0.6 * random()));
-  const signal = t.map(
-    (time) =>
-      baselineAt(time) * (Math.abs(phase(time, period, epoch)) < duration / 2 ? 1 - depth : 1),
-  );
+  const signal =
+    model.mode === 'limb'
+      ? t.map((time) => baselineAt(time) * transitFlux(time - epoch, model))
+      : t.map(
+          (time) =>
+            baselineAt(time) *
+            (Math.abs(phase(time, period, epoch)) < duration / 2 ? 1 - depth : 1),
+        );
   const f = signal.map(
     (value, i) =>
       value + e[i] * Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random()),

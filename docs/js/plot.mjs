@@ -42,10 +42,10 @@ function bounds(series, index, zero) {
   const pad = min === max ? 0.01 : (max - min) * (index ? 0.09 : 0.015);
   return [min - pad, max + pad];
 }
-const fmt = (x) => Number(x.toPrecision(7)).toString();
+const fmt = (x) => (Math.abs(x) >= 1e5 ? x.toExponential(2) : Number(x.toPrecision(7)).toString());
 function draw(config, width, print = false) {
   const { series, x, y, title, select, labels, marker, domain, range, zero } = config;
-  const palette = print ? day : night;
+  const palette = print || document.documentElement.dataset.theme === 'light' ? day : night;
   const height = print ? 560 : width < 480 ? 241 : 267;
   const top = print ? 88 : 16,
     right = width - (print ? 36 : 21),
@@ -92,10 +92,15 @@ function draw(config, width, print = false) {
       cursor += s.name.length * 9 + 55;
     }
   }
-  const xt = labels ? Object.keys(labels).map(Number) : ticks(xmin, xmax, Math.max(3, width / 88));
+  let xt = labels ? Object.keys(labels).map(Number) : ticks(xmin, xmax, Math.max(3, width / 88));
+  // A narrow symmetric axis can otherwise show only the origin.
+  if (!labels && xt.length < 2) xt = ticks(xmin, xmax, 6);
   for (const v of xt) {
     line(X(v), top, X(v), bottom);
-    text(X(v), bottom + size + 7, labels?.[v] ?? fmt(v));
+    const tickLabel =
+      labels?.[v] ?? (Math.abs(v) >= 1e5 && xmax - xmin < 1000 ? String(v) : fmt(v));
+    const inset = tickLabel.length * size * 0.3;
+    text(Math.min(width - inset, X(v)), bottom + size + 7, tickLabel);
   }
   for (const v of ticks(ymin, ymax, 5)) {
     line(left, Y(v), right, Y(v));
@@ -147,11 +152,22 @@ function draw(config, width, print = false) {
     const tip = add('g', { visibility: 'hidden' });
     add('rect', { width: 146, height: 27, rx: 4, fill: '#243B55' }, undefined, tip);
     const caption = add('text', { x: 7, y: 18, fill: 'white' }, '', tip);
+    if (config.scrub) {
+      const marker = line(0, top, 0, bottom, palette.gold, { 'stroke-width': 1.5 });
+      svg.markOffset = (dt) => {
+        marker.setAttribute('x1', X(dt));
+        marker.setAttribute('x2', X(dt));
+        marker.setAttribute('visibility', dt >= xmin && dt <= xmax ? 'visible' : 'hidden');
+      };
+      svg.markOffset(config.offset());
+      svg.style.touchAction = 'pan-y';
+    }
     function nearest(event) {
       const px =
         ((event.clientX - svg.getBoundingClientRect().left) * width) /
         svg.getBoundingClientRect().width;
       const value = xmin + ((px - left) / (right - left)) * (xmax - xmin);
+      if (config.scrub) config.scrub(Math.max(xmin, Math.min(xmax, value)));
       let distance = Infinity,
         hit;
       for (const row of series[0].data) {
@@ -174,6 +190,7 @@ function draw(config, width, print = false) {
       tip.setAttribute('transform', `translate(${Math.max(0, Math.min(width - 146, px - 73))} 3)`);
       caption.textContent = (labels?.[hit[0]] ?? fmt(hit[0])) + '  ·  ' + fmt(hit[1]);
     };
+    if (config.scrub) svg.onpointerdown = svg.onpointermove;
     svg.onpointerleave = () => {
       for (const el of [cursor, tip]) el.setAttribute('visibility', 'hidden');
     };
@@ -188,6 +205,9 @@ function draw(config, width, print = false) {
   return svg;
 }
 const charts = new WeakMap();
+window.addEventListener('themechange', () =>
+  document.querySelectorAll('.plot').forEach((host) => charts.get(host)?.()),
+);
 export function plot(id, config) {
   const panel = document.getElementById(id);
   const host = panel.querySelector('.plot');
@@ -198,13 +218,15 @@ export function plot(id, config) {
     observer.observe(host);
   }
   const render = () => {
-    if (host.clientWidth) host.replaceChildren(draw(model, host.clientWidth));
+    if (!host.clientWidth) return;
+    host.replaceChildren(draw(model, host.clientWidth));
+    const palette = document.documentElement.dataset.theme === 'light' ? day : night;
+    panel.querySelector('.legend').innerHTML = config.series
+      .map((s) => `<span style="--key:${palette[s.color]}">${s.name}</span>`)
+      .join('');
   };
   charts.set(host, render);
   render();
-  panel.querySelector('.legend').innerHTML = config.series
-    .map((s) => `<span style="--key:${night[s.color]}">${s.name}</span>`)
-    .join('');
   for (const button of panel.querySelectorAll('[data-format]')) {
     button.onclick = () =>
       save(button.dataset.format, id, config.table, () => draw(model, 1200, true)).catch((error) =>

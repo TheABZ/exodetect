@@ -29,13 +29,32 @@ export function detrend(data, window = 1.5) {
   for (let end = 1; end <= t.length; end++) {
     if (end < t.length && dt[end - 1] <= gap) continue;
     const radius = Math.min(half, Math.floor((end - start - 1) / 2));
-    const buffer = new Float64Array(2 * radius + 1);
-    // Replicate scipy.ndimage.median_filter(mode='nearest') within each segment.
+    // A rolling rank tree avoids sorting a fresh window at every cadence.
+    // Clamp edges inside each segment as in scipy's nearest padding.
+    const levels = f.slice(start, end).sort();
+    const rank = new Map(Array.from(levels, (value, i) => [value, i]));
+    let size = 1;
+    while (size < levels.length) size *= 2;
+    const counts = new Int32Array(size * 2);
+    function change(index, delta) {
+      const sample = f[Math.max(start, Math.min(end - 1, index))];
+      for (let j = size + rank.get(sample); j >= 1; j >>= 1) counts[j] += delta;
+    }
+    for (let j = -radius; j <= radius; j++) change(start + j, 1);
     for (let i = start; i < end; i++) {
-      for (let j = -radius; j <= radius; j++)
-        buffer[j + radius] = f[Math.max(start, Math.min(end - 1, i + j))];
-      trend[i] = buffer.sort()[radius];
+      let j = 1,
+        k = radius;
+      while (j < size) {
+        j *= 2;
+        if (counts[j] <= k) {
+          k -= counts[j];
+          j++;
+        }
+      }
+      trend[i] = levels[j - size];
       if (!(trend[i] > 0)) throw new Error('Nonpositive baseline');
+      change(i - radius, -1);
+      change(i + radius + 1, 1);
     }
     start = end;
   }
